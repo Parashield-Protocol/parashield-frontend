@@ -89,6 +89,14 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-md', d
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
 
+      // Focus escaped the dialog (browser UI, programmatic focus). Pull it
+      // back instead of letting Tab walk the background app (#1080).
+      if (!dialogRef.current.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+        return;
+      }
+
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
@@ -97,8 +105,21 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-md', d
         first.focus();
       }
     };
+    // Redirect any focus that lands outside the dialog back into it (#1080).
+    const handleFocusIn = (e: FocusEvent) => {
+      if (!dialogRef.current) return;
+      if (dialogRef.current.contains(e.target as Node)) return;
+      const focusable = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+      );
+      (focusable[0] ?? dialogRef.current).focus();
+    };
     window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
+    document.addEventListener('focusin', handleFocusIn);
+    return () => {
+      window.removeEventListener('keydown', handler);
+      document.removeEventListener('focusin', handleFocusIn);
+    };
   }, [open, onClose, modalId]);
 
   // Lock body scroll
