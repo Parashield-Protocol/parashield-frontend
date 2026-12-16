@@ -108,11 +108,13 @@ export function usePolicy(id: string | null) {
     if (cached) {
       setPolicy(cached);
       setLoading(false);
-      return;
+    } else {
+      setLoading(true);
+      setError(null);
     }
     let cancelled = false;
-    setLoading(true);
-    setError(null);
+    // On cache hit, still fetch in the background so a TTL entry is not
+    // treated as forever-live while the page stays mounted.
     fetchPolicy(id)
       .then((p) => {
         if (!cancelled) {

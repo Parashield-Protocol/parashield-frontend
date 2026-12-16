@@ -26,7 +26,6 @@ export default function ClaimsPage() {
   } = useClaims(address);
   const [refreshing, setRefreshing] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
-  const [activeMenuIndex, setActiveMenuIndex] = useState<number | null>(null);
 
   const exportButtonRef = useRef<HTMLButtonElement>(null);
   const exportMenuRef   = useRef<HTMLDivElement>(null);
@@ -36,7 +35,6 @@ export default function ClaimsPage() {
 
   const closeExport = useCallback((restoreFocus: boolean) => {
     setExportOpen(false);
-    setActiveMenuIndex(null);
     if (restoreFocus) exportButtonRef.current?.focus();
   }, []);
 
@@ -45,7 +43,6 @@ export default function ClaimsPage() {
     const items = exportMenuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]');
     const idx = exportFocusRef.current === 'last' ? (items?.length ?? 1) - 1 : 0;
     items?.[idx]?.focus();
-    setActiveMenuIndex(idx);
     exportFocusRef.current = 'first';
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -79,7 +76,6 @@ export default function ClaimsPage() {
     if (next !== null) {
       e.preventDefault();
       items[next].focus();
-      setActiveMenuIndex(next);
     }
   };
 
@@ -129,14 +125,13 @@ export default function ClaimsPage() {
                 </button>
                 {exportOpen && (
                   <>
-                    <div className="fixed inset-0 z-10" onClick={() => setExportOpen(false)} />
+                    <div className="fixed inset-0 z-10" onClick={() => closeExport(true)} />
                     {/* Left-anchored on mobile (the controls are left-aligned there) and
                         capped to the viewport so it never overflows the screen edge (#546). */}
                     <div className="absolute left-0 z-30 mt-1 w-40 max-w-[calc(100vw-3rem)] rounded-xl border border-white/10 bg-gray-900 py-1 shadow-xl sm:left-auto sm:right-0"
                       ref={exportMenuRef}
                       role="menu"
                       aria-label="Export format"
-                      aria-activedescendant={activeMenuIndex !== null ? `export-item-${activeMenuIndex}` : undefined}
                       onKeyDown={handleExportMenuKeyDown}
                     >
                       <button
