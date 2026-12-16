@@ -196,6 +196,7 @@ export function timeLeft(endEpochSeconds: number): string {
     return `${Math.floor(diff / 86400)}d left`;
   }
   const elapsed = -diff;
+  if (elapsed < 60) return 'Expired just now';
   if (elapsed < 3600) return `Expired ${Math.floor(elapsed / 60)}m ago`;
   if (elapsed < 86400) return `Expired ${Math.floor(elapsed / 3600)}h ago`;
   if (elapsed < 2592000) return `Expired ${Math.floor(elapsed / 86400)}d ago`;
@@ -219,6 +220,7 @@ export function utilizationColor(rate: number): string {
 }
 
 export function estimatePremium(coverageDisplay: string, premiumRateBps: number): string {
+  if (premiumRateBps === 0) return 'No premium';
   const coverageStroops = displayToStroops(coverageDisplay || '0');
   const premiumStroops = (coverageStroops * BigInt(premiumRateBps)) / 10_000n;
   return stroopsToDisplay(premiumStroops, 2);

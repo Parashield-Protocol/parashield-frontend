@@ -46,6 +46,7 @@ const PURCHASE_STEPS: TransactionStep[] = [
 // value that overflows) is logged in dev and shown as "Unable to estimate", so
 // the user can tell the premium couldn't be calculated (#933).
 const PREMIUM_UNAVAILABLE = 'Unable to estimate';
+const PREMIUM_NONE = 'No premium';
 
 function safeEstimatePremium(coverageDisplay: string, premiumRateBps: number): string {
   if (coverageDisplay.trim() === '') return '—';
@@ -109,7 +110,10 @@ export function BuyPolicyModal({ product, onClose }: Props) {
   const maxDisplay = stroopsToDisplay(product.coverageMax, 2);
   const coverageNum   = parseFloat(coverage) || 0;
   const estimatedPrem = safeEstimatePremium(coverage, product.premiumRate);
-  const premiumLabel = estimatedPrem === PREMIUM_UNAVAILABLE ? estimatedPrem : `${estimatedPrem} USDC`;
+  const premiumLabel =
+    estimatedPrem === PREMIUM_UNAVAILABLE || estimatedPrem === PREMIUM_NONE
+      ? estimatedPrem
+      : `${estimatedPrem} USDC`;
 
   // Derive the oracle key during render (#543). It used to be synced into
   // state from a useEffect, so every keystroke in lat/lng/flight fields

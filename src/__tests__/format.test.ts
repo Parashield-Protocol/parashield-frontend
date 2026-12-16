@@ -238,6 +238,11 @@ describe('estimatePremium', () => {
     // 0.05 coverage, 100 bps (1%)
     expect(estimatePremium('0.05', 100)).toBe('0.00');
   });
+
+  it('labels zero-rate products instead of a real 0.00 charge', () => {
+    expect(estimatePremium('1000.00', 0)).toBe('No premium');
+    expect(estimatePremium('0.00', 0)).toBe('No premium');
+  });
 });
 
 describe('safeBigInt', () => {
