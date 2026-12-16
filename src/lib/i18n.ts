@@ -8,5 +8,6 @@ export const DEFAULT_LOCALE = 'en';
 export function resolveLocale(acceptLanguage: string | null | undefined): string {
   if (!acceptLanguage) return DEFAULT_LOCALE;
   const primary = acceptLanguage.split(',')[0]?.trim().split(';')[0];
-  return primary || DEFAULT_LOCALE;
+  if (!primary || !/^[a-zA-Z]{2,3}(-[a-zA-Z0-9]+)*$/.test(primary)) return DEFAULT_LOCALE;
+  return primary;
 }

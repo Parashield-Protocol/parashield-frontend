@@ -32,6 +32,18 @@ describe('storageKeys (#548)', () => {
     expect(expiryNotifiedStorageKey(WALLET_A)).not.toBe(expiryNotifiedStorageKey(WALLET_B));
     expect(fingerprint('a')).not.toBe(fingerprint('b'));
   });
+
+  it('does not collide across a realistic set of wallet addresses', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 1000; i++) {
+      // Synthetic Stellar-looking addresses (G + 56 base32 chars).
+      const address = `G${i.toString(32).toUpperCase().padStart(56, 'A')}`;
+      const key = expiryNotifiedStorageKey(address);
+      expect(seen.has(key), `collision for ${address}`).toBe(false);
+      seen.add(key);
+    }
+    expect(seen.size).toBe(1000);
+  });
 });
 
 describe('storage key registry', () => {
