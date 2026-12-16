@@ -27,7 +27,13 @@ function getInitialTheme(): Theme {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  // Server-safe default: SSR and the first client render both yield 'dark',
+  // so hydration matches. The real theme is applied after mount (#1073).
+  const [theme, setTheme] = useState<Theme>('dark');
+
+  useEffect(() => {
+    setTheme(getInitialTheme());
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;

@@ -267,7 +267,7 @@ export function BuyPolicyModal({ product, onClose }: Props) {
   }
 
   return (
-    <Modal open title={`Buy — ${product.name}`} onClose={onClose}>
+    <Modal open title={`Buy — ${product.name}`} onClose={() => { if (!busy) onClose(); }}>
       <StepProgress steps={STEPS} current={step} />
 
       <div className="mt-6 space-y-4">

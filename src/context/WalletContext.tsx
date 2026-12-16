@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import { connectWallet, disconnectWallet, getStoredAddress, getConnectedAddress, getWalletNetworkPassphrase, signAuthMessage, EXPECTED_NETWORK_PASSPHRASE } from '@/lib/stellar';
 import { toUserMessage } from '@/lib/errors';
 import { fetchChallenge, login, setAuthErrorHandler } from '@/lib/api';
@@ -46,8 +46,15 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [connecting, setConnecting] = useState(false);
   const [error,      setError]      = useState<string | null>(null);
   const [networkPassphrase, setNetworkPassphrase] = useState<string | null>(null);
+  // Ref-based lock so two rapid Connect clicks can't start parallel flows (#1075).
+  const connectingRef = useRef(false);
+  // Bumped on disconnect so an in-flight connect aborts instead of resurrecting
+  // the session after an explicit logout (#1074).
+  const connectGen = useRef(0);
 
   const disconnect = useCallback(() => {
+    connectGen.current += 1;
+    connectingRef.current = false;
     disconnectWallet();
     // Clear all wallet/session data, not just the auth token, so nothing tied
     // to this wallet survives logout on a shared device (#687).
@@ -58,10 +65,14 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const connect = useCallback(async () => {
+    if (connectingRef.current) return;
+    connectingRef.current = true;
+    const gen = connectGen.current;
     setConnecting(true);
     setError(null);
     try {
       const { address: addr, networkPassphrase } = await connectWallet();
+      if (gen !== connectGen.current) return;
 
       // Best-effort: if the wallet reports a network, ensure it matches the app's.
       if (networkPassphrase && networkPassphrase !== EXPECTED_NETWORK_PASSPHRASE) {
@@ -75,10 +86,13 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       try {
         // 1. Obtain a challenge nonce (server-issued or locally generated).
         const challenge = await fetchChallenge(addr);
+        if (gen !== connectGen.current) return;
         // 2. Ask the wallet to sign the challenge — this proves key ownership.
         const signedChallenge = await signAuthMessage(challenge);
+        if (gen !== connectGen.current) return;
         // 3. Exchange the signed challenge for a JWT.
         const { token } = await login(addr, signedChallenge);
+        if (gen !== connectGen.current) return;
         storage.setSession(AUTH_TOKEN_STORAGE_KEY, token);
       } catch (authErr) {
         const msg = toUserMessage(authErr);
@@ -95,6 +109,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       const msg = toUserMessage(err);
       if (!msg.includes('Wallet modal closed')) setError(msg);
     } finally {
+      connectingRef.current = false;
       setConnecting(false);
     }
   }, [disconnect]);
