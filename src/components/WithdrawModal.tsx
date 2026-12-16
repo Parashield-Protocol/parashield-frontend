@@ -199,7 +199,7 @@ export function WithdrawModal({ pool, onClose }: Props) {
         {error && <p id="withdraw-amount-error" className="text-sm text-red-400" aria-live="polite">{error}</p>}
       </div>
 
-      <button
+      <button type="button"
         onClick={guard(handleWithdraw)}
         disabled={busy || pending || loading || paused || withdrawShares === 0n || belowMinimum || !online}
         className="mt-6 w-full rounded-xl bg-teal-500 py-2.5 font-semibold text-white hover:bg-teal-400 disabled:opacity-60 transition-colors"

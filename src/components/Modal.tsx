@@ -210,7 +210,7 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-md', d
         {title && (
           <div className="mb-5 flex items-center justify-between">
             <h2 id={titleId} className="text-lg font-bold text-gray-950 dark:text-white">{title}</h2>
-            <button
+            <button type="button"
               onClick={onClose}
               className="text-gray-500 dark:text-gray-400 transition-colors hover:text-gray-950 dark:hover:text-white"
               aria-label="Close modal"
@@ -221,7 +221,7 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-md', d
           </div>
         )}
         {!title && (
-          <button
+          <button type="button"
             onClick={onClose}
             className="absolute right-4 top-4 text-gray-500 dark:text-gray-400 transition-colors hover:text-gray-950 dark:hover:text-white"
             aria-label="Close modal"

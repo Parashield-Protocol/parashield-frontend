@@ -57,7 +57,7 @@ export function CopyButton({ text, label, className, successMessage }: CopyButto
   }, []);
 
   return (
-    <button
+    <button type="button"
       onClick={handleCopy}
       className={`inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2 py-1 text-xs text-gray-400 transition-all hover:border-white/20 hover:text-white active:scale-95 ${className ?? ''}`}
     >

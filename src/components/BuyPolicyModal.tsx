@@ -517,7 +517,7 @@ export function BuyPolicyModal({ product, onClose }: Props) {
 
       {completed ? (
         <div className="mt-6 flex">
-          <button
+          <button type="button"
             onClick={onClose}
             className="flex flex-1 items-center justify-center rounded-xl bg-teal-500 py-2.5 font-semibold text-white hover:bg-teal-400 transition-colors"
           >
@@ -526,7 +526,7 @@ export function BuyPolicyModal({ product, onClose }: Props) {
         </div>
       ) : (
         <div className="mt-6 flex gap-3">
-          <button
+          <button type="button"
             onClick={onClose}
             disabled={busy}
             className="rounded-xl border border-gray-200 dark:border-white/10 px-4 py-2.5 font-semibold text-gray-600 dark:text-gray-300 hover:border-gray-300 dark:hover:border-white/20 hover:text-gray-950 dark:hover:text-white disabled:opacity-60 transition-colors"
@@ -534,7 +534,7 @@ export function BuyPolicyModal({ product, onClose }: Props) {
             Cancel
           </button>
           {step > 0 && (
-            <button
+            <button type="button"
               onClick={() => setStep((s) => s - 1)}
               disabled={busy}
               className="rounded-xl border border-gray-200 dark:border-white/10 px-4 py-2.5 font-semibold text-gray-600 dark:text-gray-300 hover:border-gray-300 dark:hover:border-white/20 hover:text-gray-950 dark:hover:text-white disabled:opacity-60 transition-colors"
@@ -542,7 +542,7 @@ export function BuyPolicyModal({ product, onClose }: Props) {
               Back
             </button>
           )}
-          <button
+          <button type="button"
             onClick={guard(handleBuy)}
             disabled={busy || pending || connecting || blockedOffline}
             aria-busy={busy || connecting}

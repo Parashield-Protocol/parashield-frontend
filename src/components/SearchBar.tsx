@@ -112,7 +112,7 @@ export const SearchBar = memo(function SearchBar({
         className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-9 pr-4 text-sm text-white placeholder:text-gray-400 focus:border-teal-500 focus:outline-none"
       />
       {query && (
-        <button
+        <button type="button"
           onClick={() => {
             // Clearing is a deliberate action, so reset the results immediately.
             setQuery('');
