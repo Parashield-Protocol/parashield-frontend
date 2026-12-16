@@ -28,15 +28,20 @@ export const EXPECTED_NETWORK_PASSPHRASE: string = NETWORK_PASSPHRASE;
 // Wallet id/address/network are kept in sessionStorage, not localStorage:
 // restoring a connection needs the session-scoped auth token anyway, so a
 // persisted copy only left the raw address lying around after the tab closed.
+// Keyed by the expected passphrase (same pattern as getRpc's URL key, #903),
+// so a passphrase change rebuilds the kit instead of returning a stale one.
 let _kit: StellarWalletsKit | null = null;
+let _kitPassphrase = '';
 
 function getKit(): StellarWalletsKit {
-  if (!_kit) {
+  const passphrase = EXPECTED_NETWORK_PASSPHRASE;
+  if (!_kit || _kitPassphrase !== passphrase) {
     _kit = new StellarWalletsKit({
       network: NETWORK,
       selectedWalletId: storage.getSession(WALLET_STORAGE_KEY) ?? undefined,
       modules: allowAllModules(),
     });
+    _kitPassphrase = passphrase;
   }
   return _kit;
 }

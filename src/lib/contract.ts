@@ -149,7 +149,10 @@ async function rebuildRestoreWithFreshSequence(restoreXdr: string): Promise<Tran
   const account = await getRpc().getAccount(previous.source);
   // build() adds sorobanData's resource fee on top of the fee passed in, so
   // pass the previous inclusion fee only — the rebuilt total then matches.
-  const inclusionFee = BigInt(previous.fee) - BigInt(sorobanData.resourceFee().toString());
+  // Clamp: an unexpected envelope where resourceFee > fee would otherwise feed
+  // a negative fee into TransactionBuilder and throw.
+  const rawInclusionFee = BigInt(previous.fee) - BigInt(sorobanData.resourceFee().toString());
+  const inclusionFee = rawInclusionFee < 0n ? BigInt(BASE_FEE) : rawInclusionFee;
 
   return new TransactionBuilder(account, { fee: inclusionFee.toString(), networkPassphrase: NETWORK_PASSPHRASE })
     .setSorobanData(sorobanData)
@@ -260,7 +263,7 @@ export async function buildBuyPolicyTx(
         // which are legal in a Soroban ScSymbol ([A-Za-z0-9_] only). Encoding as
         // a symbol made every keyed product fail at simulation (issue #194).
         nativeToScVal(oracleKey,        { type: 'string'  }),
-        nativeToScVal(durationDays * 86400, { type: 'u64' }),
+        nativeToScVal(BigInt(durationDays) * 86_400n, { type: 'u64' }),
       ),
     )
     .setTimeout(60)

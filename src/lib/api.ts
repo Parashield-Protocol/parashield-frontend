@@ -15,6 +15,14 @@ export function setAuthErrorHandler(handler: () => void): void {
 
 const client = axios.create({ baseURL: API_URL, timeout: 60_000 });
 
+// Wallet identifiers use one transport rule: prefer JWT/body (see
+// fetchUserPolicies). When a wallet must appear in a path or query, always
+// encodeURIComponent it — never interpolate raw (fetchPoolUserShares,
+// fetchUserClaims, fetchChallenge).
+function encodeWallet(wallet: string): string {
+  return encodeURIComponent(wallet);
+}
+
 client.interceptors.request.use((config) => {
   const token = storage.getSession(AUTH_TOKEN_STORAGE_KEY);
   if (token) {
@@ -139,7 +147,7 @@ function post<T>(url: string, body: unknown): Promise<T> {
  * client-forged challenge.
  */
 export function fetchChallenge(wallet: string): Promise<string> {
-  return get<string>(`/auth/challenge?wallet=${encodeURIComponent(wallet)}`);
+  return get<string>(`/auth/challenge?wallet=${encodeWallet(wallet)}`);
 }
 
 export function login(wallet: string, signedChallenge: string): Promise<{ token: string }> {
@@ -191,7 +199,7 @@ export function buyPolicy(payload: BuyPolicyPayload): Promise<{ policyId: string
 // ── Claims ────────────────────────────────────────────────────────────────────
 
 export function fetchUserClaims(wallet: string): Promise<Claim[]> {
-  return get<Claim[]>('/claims', { params: { wallet } });
+  return get<Claim[]>(`/claims?wallet=${encodeWallet(wallet)}`);
 }
 
 export function fetchClaim(claimId: string): Promise<Claim | null> {
@@ -243,7 +251,7 @@ export function fetchPoolShares(poolId: string): Promise<PoolShareInfo> {
 }
 
 export function fetchPoolUserShares(poolId: string, wallet: string): Promise<{ shares: string }> {
-  return get<{ shares: string }>(`/pools/${poolId}/shares/${encodeURIComponent(wallet)}`);
+  return get<{ shares: string }>(`/pools/${poolId}/shares/${encodeWallet(wallet)}`);
 }
 
 // ── Protocol stats ────────────────────────────────────────────────────────────
