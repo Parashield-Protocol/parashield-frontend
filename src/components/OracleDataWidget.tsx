@@ -24,7 +24,7 @@ function OracleDataWidgetComponent({ oracleKey, className }: OracleDataWidgetPro
   );
 }
 
-function OracleDataWidgetBody({ oracleKey, className, reading, loading, error, refetch }: OracleDataWidgetBodyProps) {
+const OracleDataWidgetBody = memo(function OracleDataWidgetBody({ oracleKey, className, reading, loading, error, refetch }: OracleDataWidgetBodyProps) {
   const [refreshing, setRefreshing] = useState(false);
 
   // Keep a stable refetch reference so handleRefresh doesn't change identity
@@ -113,7 +113,7 @@ function OracleDataWidgetBody({ oracleKey, className, reading, loading, error, r
       </time>
     </div>
   );
-}
+}, (previous, next) => previous.reading === next.reading && previous.loading === next.loading && previous.error === next.error && previous.oracleKey === next.oracleKey && previous.className === next.className);
 
 export const OracleDataWidget = memo(
   OracleDataWidgetComponent,

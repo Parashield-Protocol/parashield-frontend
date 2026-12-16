@@ -44,10 +44,10 @@ export default function DashboardPage() {
   }, [address]);
 
   useEffect(() => {
-    if (connected && !loading) {
+    if (address) {
       void loadRecentClaims();
     }
-  }, [connected, loading, loadRecentClaims]);
+  }, [address, loadRecentClaims]);
 
   // Warn (once per policy per session) about policies expiring within 24 hours.
   // `ready` latches after the first load for this wallet (#935), so a
