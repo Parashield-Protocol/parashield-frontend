@@ -137,11 +137,14 @@ export function BuyPolicyModal({ product, onClose }: Props) {
       setCoverageError('Coverage must be a plain positive number (no scientific notation)');
       isValid = false;
     } else {
-      const cov = parseFloat(coverage);
-      if (cov <= 0) {
+      const covStroops = displayToStroops(coverage);
+      if (covStroops <= 0n) {
         setCoverageError('Coverage must be a positive amount');
         isValid = false;
-      } else if (cov < parseFloat(minDisplay) || cov > parseFloat(maxDisplay)) {
+      } else if (
+        covStroops < BigInt(product.coverageMin) ||
+        covStroops > BigInt(product.coverageMax)
+      ) {
         setCoverageError(`Coverage must be between ${minDisplay} and ${maxDisplay} USDC`);
         isValid = false;
       } else {
