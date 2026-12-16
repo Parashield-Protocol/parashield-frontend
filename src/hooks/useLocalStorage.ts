@@ -5,15 +5,19 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 export function useLocalStorage<T>(key: string, initialValue: T) {
   const initialRef = useRef(initialValue);
 
-  const [storedValue, setStoredValue] = useState<T>(() => {
-    if (typeof window === 'undefined') return initialValue;
+  // Server and first client paint both use initialValue so hydration matches
+  // (#1089). The stored value is applied after mount.
+  const [storedValue, setStoredValue] = useState<T>(initialValue);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
     try {
       const item = localStorage.getItem(key);
-      return item ? (JSON.parse(item) as T) : initialValue;
+      setStoredValue(item !== null ? (JSON.parse(item) as T) : initialRef.current);
     } catch {
-      return initialValue;
+      setStoredValue(initialRef.current);
     }
-  });
+  }, [key]);
 
   const setValue = useCallback((value: T | ((prev: T) => T)) => {
     setStoredValue((prev) => {

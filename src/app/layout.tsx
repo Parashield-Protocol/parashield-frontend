@@ -27,16 +27,20 @@ const inter = Inter({
   variable: '--font-inter',
 });
 
+const SITE_TITLE = 'Parashield — Parametric Insurance on Stellar';
+const SITE_DESCRIPTION = 'Automatic payouts triggered by real-world data. No claims adjuster. Powered by Soroban smart contracts.';
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://parashield.app'),
-  title:       'Parashield — Parametric Insurance on Stellar',
-  description: 'Automatic payouts triggered by real-world data. No claims adjuster. Powered by Soroban smart contracts.',
+  title:       SITE_TITLE,
+  description: SITE_DESCRIPTION,
   manifest:    '/manifest.webmanifest',
   icons: {
-    icon: '/assets/parashield-logo-dark.png',
+    icon: '/pwa-icon-192.png',
+    apple: '/apple-icon',
   },
   openGraph: {
-    title:       'Parashield',
+    title:       SITE_TITLE,
     description: 'Parametric insurance on Stellar. Pay out in seconds, not weeks.',
     type:        'website',
     images: [
@@ -50,8 +54,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card:        'summary_large_image',
-    title:       'Parashield — Parametric Insurance on Stellar',
-    description: 'Automatic payouts triggered by real-world data. No claims adjuster. Powered by Soroban smart contracts.',
+    title:       SITE_TITLE,
+    description: SITE_DESCRIPTION,
     images:      ['/opengraph-image'],
   },
 };

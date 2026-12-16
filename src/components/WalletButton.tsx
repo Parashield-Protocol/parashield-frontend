@@ -21,6 +21,7 @@ export function WalletButton({ className }: WalletButtonProps) {
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const online = useOnlineStatus();
   const [dismissedError, setDismissedError] = useState<string | null>(null);
+  const [confirmInteracting, setConfirmInteracting] = useState(false);
   const showConnecting = useDebounce(connecting, CONNECTING_INDICATOR_DELAY_MS) && connecting;
 
   const dismiss = useCallback(() => setConfirmDisconnect(false), []);
@@ -41,11 +42,12 @@ export function WalletButton({ className }: WalletButtonProps) {
     }
   }, [connecting, error]);
 
+  // Pause auto-dismiss while the confirm controls have focus or hover (#1090).
   useEffect(() => {
-    if (!confirmDisconnect) return;
+    if (!confirmDisconnect || confirmInteracting) return;
     const timer = setTimeout(dismiss, DISMISS_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [confirmDisconnect, dismiss]);
+  }, [confirmDisconnect, dismiss, confirmInteracting]);
 
   if (connected && address) {
     return (
@@ -54,15 +56,22 @@ export function WalletButton({ className }: WalletButtonProps) {
           {shortenAddress(address)}
         </span>
         {confirmDisconnect ? (
-          <div className="flex items-center gap-1.5">
+          <div
+            className="flex items-center gap-1.5"
+            onFocus={() => setConfirmInteracting(true)}
+            onBlur={() => setConfirmInteracting(false)}
+            onMouseEnter={() => setConfirmInteracting(true)}
+            onMouseLeave={() => setConfirmInteracting(false)}
+          >
             <button
+              aria-label="Confirm disconnect"
               onClick={() => {
                 disconnect();
                 setConfirmDisconnect(false);
               }}
               className="rounded-full border border-red-500/50 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-400 hover:bg-red-500/20 transition-all"
             >
-              Sure?
+              Disconnect wallet
             </button>
             <button
               onClick={dismiss}
