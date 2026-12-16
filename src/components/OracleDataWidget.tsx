@@ -34,8 +34,11 @@ const OracleDataWidgetBody = memo(function OracleDataWidgetBody({ oracleKey, cla
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
-    await refetchRef.current();
-    setRefreshing(false);
+    try {
+      await refetchRef.current();
+    } finally {
+      setRefreshing(false);
+    }
   }, []);
 
   if (loading) {

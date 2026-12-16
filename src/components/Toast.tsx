@@ -29,12 +29,12 @@ const ToastItem = memo(function ToastItem({ toast }: { toast: ToastType }) {
     <div
       className={`flex items-start gap-3 rounded-xl border p-4 shadow-xl backdrop-blur-sm ${style}`}
     >
-      <span className="mt-0.5 text-sm font-bold">{icon}</span>
+      <span className="mt-0.5 text-sm font-bold" aria-hidden="true">{icon}</span>
       <p className="flex-1 text-sm leading-snug">{toast.message}</p>
       <button
         onClick={() => dismiss(toast.id)}
         className="ml-2 opacity-60 hover:opacity-100 transition-opacity"
-        aria-label="Dismiss"
+        aria-label={`Dismiss: ${toast.message}`}
         title="Dismiss"
       >
         <X size={14} />

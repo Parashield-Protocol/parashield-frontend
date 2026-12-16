@@ -68,11 +68,29 @@ export function BuyPolicyModal({ product, onClose }: Props) {
   const [manualOracleKey, setManualOracleKey] = useState('');
   const [step,      setStep]      = useState(0);
 
-  // Reset to step 0 when the product changes to avoid showing stale data
-  // from a previous product's flow (issue #428).
+  // Reset all product-scoped state when the product changes to avoid showing
+  // stale fields/errors from a previous product's flow (issue #428, #1088).
   useEffect(() => {
     setStep(0);
-  }, [product.id]);
+    setCoverage('');
+    setDuration(String(Math.min(30, product.maxDuration)));
+    setManualOracleKey('');
+    setError('');
+    setStage(null);
+    setCoverageError('');
+    setDurationError('');
+    setLatError('');
+    setLngError('');
+    setFlightNumberError('');
+    setFlightDateError('');
+    setOracleKeyError('');
+    setLat('-0.0917');
+    setLng('34.7679');
+    setYear(new Date().getFullYear());
+    setMonth(new Date().getMonth() + 1);
+    setFlightNumber('');
+    setFlightDate(() => toDateInputValue());
+  }, [product.id, product.maxDuration]);
   const [busy,      setBusy]      = useState(false);
   const [error,     setError]     = useState('');
   // Where an in-flight purchase is; null when nothing has been submitted.
