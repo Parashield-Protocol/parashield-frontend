@@ -107,7 +107,7 @@ export function BuyPolicyModal({ product, onClose }: Props) {
 
   const minDisplay = stroopsToDisplay(product.coverageMin, 2);
   const maxDisplay = stroopsToDisplay(product.coverageMax, 2);
-  const coverageNum   = parseFloat(coverage) || 0;
+
   const estimatedPrem = safeEstimatePremium(coverage, product.premiumRate);
   const premiumLabel = estimatedPrem === PREMIUM_UNAVAILABLE ? estimatedPrem : `${estimatedPrem} USDC`;
 
@@ -274,10 +274,11 @@ export function BuyPolicyModal({ product, onClose }: Props) {
         {step === 0 && (
           <>
             <div>
-              <label className={LABEL_CLASS}>
+              <label htmlFor="buy-policy-coverage" className={LABEL_CLASS}>
                 Coverage Amount (USDC)
               </label>
               <NumberInput
+                id="buy-policy-coverage"
                 min={minDisplay}
                 max={maxDisplay}
                 value={coverage}
@@ -290,10 +291,11 @@ export function BuyPolicyModal({ product, onClose }: Props) {
               {coverageError && <p className="mt-1 text-xs text-red-400">{coverageError}</p>}
             </div>
             <div>
-              <label className={LABEL_CLASS}>
+              <label htmlFor="buy-policy-duration" className={LABEL_CLASS}>
                 Duration (days, max {product.maxDuration})
               </label>
               <NumberInput
+                id="buy-policy-duration"
                 value={duration}
                 onChange={(e) => { setDuration(e.target.value); setDurationError(''); }}
                 {...amountInputGuards}
@@ -309,10 +311,11 @@ export function BuyPolicyModal({ product, onClose }: Props) {
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className={LABEL_CLASS}>
+                    <label htmlFor="buy-policy-lat" className={LABEL_CLASS}>
                       Latitude
                     </label>
                     <input
+                      id="buy-policy-lat"
                       type="number"
                       step="0.0001"
                       value={lat}
@@ -325,10 +328,11 @@ export function BuyPolicyModal({ product, onClose }: Props) {
                     {latError && <p className="mt-1 text-xs text-red-400">{latError}</p>}
                   </div>
                   <div>
-                    <label className={LABEL_CLASS}>
+                    <label htmlFor="buy-policy-lng" className={LABEL_CLASS}>
                       Longitude
                     </label>
                     <input
+                      id="buy-policy-lng"
                       type="number"
                       step="0.0001"
                       value={lng}
@@ -342,10 +346,11 @@ export function BuyPolicyModal({ product, onClose }: Props) {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className={LABEL_CLASS}>
+                    <label htmlFor="buy-policy-month" className={LABEL_CLASS}>
                       Month
                     </label>
                     <select
+                      id="buy-policy-month"
                       value={month}
                       onChange={(e) => setMonth(parseInt(e.target.value, 10))}
                       className={SELECT_CLASS}
@@ -358,10 +363,11 @@ export function BuyPolicyModal({ product, onClose }: Props) {
                     </select>
                   </div>
                   <div>
-                    <label className={LABEL_CLASS}>
+                    <label htmlFor="buy-policy-year" className={LABEL_CLASS}>
                       Year
                     </label>
                     <select
+                      id="buy-policy-year"
                       value={year}
                       onChange={(e) => setYear(parseInt(e.target.value, 10))}
                       className={SELECT_CLASS}
@@ -384,10 +390,11 @@ export function BuyPolicyModal({ product, onClose }: Props) {
             {product.category === 'flight' && (
               <div className="space-y-4">
                 <div>
-                  <label className={LABEL_CLASS}>
+                  <label htmlFor="buy-policy-flight-number" className={LABEL_CLASS}>
                     Flight Number
                   </label>
                   <input
+                    id="buy-policy-flight-number"
                     type="text"
                     value={flightNumber}
                     // Strip colons at the source: a ':' is the oracle-key delimiter,
@@ -401,10 +408,11 @@ export function BuyPolicyModal({ product, onClose }: Props) {
                   {flightNumberError && <p className="mt-1 text-xs text-red-400">{flightNumberError}</p>}
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>
+                  <label htmlFor="buy-policy-flight-date" className={LABEL_CLASS}>
                     Date
                   </label>
                   <input
+                    id="buy-policy-flight-date"
                     type="date"
                     value={flightDate}
                     onChange={(e) => { setFlightDate(e.target.value); setFlightDateError(''); }}
@@ -421,10 +429,10 @@ export function BuyPolicyModal({ product, onClose }: Props) {
 
             {product.category === 'defi' && (
               <div className="space-y-2">
-                <label className={LABEL_CLASS}>
+                <label htmlFor="buy-policy-oracle-fixed" className={LABEL_CLASS}>
                   Oracle Key (Fixed)
                 </label>
-                <div className={`${INPUT_CLASS} font-mono text-gray-500 dark:text-gray-400 select-all`}>
+                <div id="buy-policy-oracle-fixed" className={`${INPUT_CLASS} font-mono text-gray-500 dark:text-gray-400 select-all`}>
                   defi
                 </div>
               </div>
@@ -432,10 +440,11 @@ export function BuyPolicyModal({ product, onClose }: Props) {
 
             {(product.category !== 'crop' && product.category !== 'flight' && product.category !== 'defi') && (
               <div className="space-y-2">
-                <label className={LABEL_CLASS}>
+                <label htmlFor="buy-policy-oracle-key" className={LABEL_CLASS}>
                   Oracle Key
                 </label>
                 <input
+                  id="buy-policy-oracle-key"
                   type="text"
                   value={oracleKey}
                   onChange={(e) => { setManualOracleKey(e.target.value); setOracleKeyError(''); }}
@@ -462,7 +471,7 @@ export function BuyPolicyModal({ product, onClose }: Props) {
             </div>
             <div className="flex justify-between text-gray-500 dark:text-gray-400">
               <span>Coverage</span>
-              <span className="text-emerald-400 font-semibold">{coverageNum.toFixed(2)} USDC</span>
+              <span className="text-emerald-400 font-semibold">{stroopsToDisplay(displayToStroops(coverage))} USDC</span>
             </div>
             <div className="flex justify-between text-gray-500 dark:text-gray-400">
               <span>Duration</span>

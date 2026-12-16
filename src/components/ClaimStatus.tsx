@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useClaim } from '@/hooks/useClaim';
+import { useSubmitGuard } from '@/hooks/useSubmitGuard';
 import { useWallet } from '@/hooks/useWallet';
 import { Badge } from './Badge';
 import { TransactionProgress, TX_COMPLETE, type TransactionStep } from './TransactionProgress';
@@ -23,11 +24,12 @@ interface ClaimStatusProps {
 export function ClaimStatus({ policyId }: ClaimStatusProps) {
   const { address }                                     = useWallet();
   const { step, progress, claim, error, submit, reset } = useClaim(policyId);
+  const { guard, pending }                              = useSubmitGuard();
 
-  async function handleSubmit() {
+  const handleSubmit = guard(async () => {
     if (!address) return;
     await submit(address, policyId);
-  }
+  });
 
   if (step === 'idle') {
     return (
@@ -36,7 +38,8 @@ export function ClaimStatus({ policyId }: ClaimStatusProps) {
         {address && (
           <button
             onClick={handleSubmit}
-            className="rounded-xl border border-white/10 px-4 py-1.5 text-xs font-semibold text-gray-300 hover:border-teal-500/30 hover:text-teal-400 transition-colors"
+            disabled={step === 'submitting' || pending}
+            className="rounded-xl border border-white/10 px-4 py-1.5 text-xs font-semibold text-gray-300 hover:border-teal-500/30 hover:text-teal-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Submit Claim
           </button>

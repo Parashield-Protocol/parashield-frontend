@@ -30,6 +30,9 @@ export function useClaim(policyId?: string) {
   // Set once on unmount and never cleared: a later submit (e.g. from a stale
   // closure held by a parent) must not re-enable an unmounted hook (#920).
   const unmountedRef = useRef(false);
+  // Blocks a second concurrent invokeSubmitClaim so a double-click cannot
+  // open two wallet prompts / two transactions (#1079).
+  const inFlightRef = useRef(false);
   // Bumped by every submit and by reset(). An in-flight submit only touches
   // state while it is still the latest generation, so a newer submit or a
   // reset() silences the older one's callbacks (#920).
@@ -135,10 +138,11 @@ export function useClaim(policyId?: string) {
   // silently done the wrong thing if a future caller ever passed different
   // values to useClaim() and submit().
   const submit = useCallback(async (claimant: string, submitPolicyId: string) => {
-    if (unmountedRef.current) return { error: null };
+    if (unmountedRef.current || inFlightRef.current) return { error: null };
     const gen = ++submitGenRef.current;
     const isStale = () => unmountedRef.current || gen !== submitGenRef.current;
 
+    inFlightRef.current = true;
     setStep('submitting');
     setProgress('preparing');
     setError(null);
@@ -174,6 +178,8 @@ export function useClaim(policyId?: string) {
       setStep('error');
       setProgress(null);
       return { error: errorMsg };
+    } finally {
+      inFlightRef.current = false;
     }
   }, [showToast]);
 
