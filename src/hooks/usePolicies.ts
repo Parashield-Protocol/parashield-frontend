@@ -16,9 +16,11 @@ export function usePolicies(walletAddress: string | null) {
   // Seeded with the initial wallet: on mount there is nothing stale to clear.
   const prevWallet = useRef(walletAddress);
   const refetchController = useRef<AbortController | null>(null);
+  const lastFetchAt = useRef(0);
 
   const load = useCallback(async (signal: AbortSignal) => {
     if (!walletAddress) return;
+    lastFetchAt.current = Date.now();
     const isFirst = isFirstLoad.current;
     if (isFirst) {
       setLoading(true);
@@ -69,7 +71,11 @@ export function usePolicies(walletAddress: string | null) {
     const interval = setInterval(() => {
       if (!document.hidden) void load(controller.signal);
     }, POLLING_INTERVAL_MS);
-    const onVisible = () => { if (!document.hidden) void load(controller.signal); };
+    const onVisible = () => {
+      if (document.hidden) return;
+      if (Date.now() - lastFetchAt.current < POLLING_INTERVAL_MS) return;
+      void load(controller.signal);
+    };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       controller.abort();

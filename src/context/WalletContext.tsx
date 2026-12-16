@@ -65,7 +65,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
       // Best-effort: if the wallet reports a network, ensure it matches the app's.
       if (networkPassphrase && networkPassphrase !== EXPECTED_NETWORK_PASSPHRASE) {
-        disconnect();
+        storage.removeSession(AUTH_TOKEN_STORAGE_KEY);
         setError(
           `Your wallet is connected to ${networkLabelForPassphrase(networkPassphrase)} but this app runs on ${NETWORK_LABEL}. Switch your wallet network and try again.`,
         );
@@ -122,8 +122,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       // An expired token would cause the first API call to 401, briefly
       // showing a "connected" state before disconnecting (issue #369).
       try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        if (payload.exp && payload.exp < Date.now() / 1000) {
+        const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const payload = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)));
+        if (payload.exp && payload.exp * 1000 < Date.now() - 30_000) {
           if (!cancelled) disconnect();
           return;
         }
