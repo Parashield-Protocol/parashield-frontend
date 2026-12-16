@@ -108,18 +108,15 @@ export default function PoliciesPage() {
   }, [refetch]);
 
   // Status counts keyed by the statuses that have a filter (#934). A status
-  // the backend adds later (e.g. 'Disputed') is counted as "other" instead of
-  // getting a badge with no matching filter, so the badges always add up to
-  // the "All" count.
-  const { statusCounts, otherStatusCount } = useMemo(() => {
+  // the backend adds later (e.g. 'Disputed') is not shown as a badge (no
+  // matching filter); those policies are only included in the "All" count.
+  const { statusCounts } = useMemo(() => {
     const counts: Partial<Record<KnownStatus, number>> = {};
-    let other = 0;
     for (const p of policies) {
       const status: string = p.status;
       if (isKnownStatus(status)) counts[status] = (counts[status] ?? 0) + 1;
-      else other += 1;
     }
-    return { statusCounts: counts, otherStatusCount: other };
+    return { statusCounts: counts };
   }, [policies]);
 
   // Memoize filter counts for performance
@@ -296,12 +293,9 @@ export default function PoliciesPage() {
       {/* Status Summary Badges */}
       {!loading && policies.length > 0 && (
         <div className="mb-6 flex flex-wrap gap-2" role="status" aria-label="Policy status summary">
-          {[
-            ...KNOWN_STATUSES.filter((status) => (statusCounts[status] ?? 0) > 0).map(
-              (status) => [status, statusCounts[status] ?? 0] as const,
-            ),
-            ...(otherStatusCount > 0 ? [['Other', otherStatusCount] as const] : []),
-          ].map(([status, count]) => (
+          {KNOWN_STATUSES.filter((status) => (statusCounts[status] ?? 0) > 0).map(
+            (status) => [status, statusCounts[status] ?? 0] as const,
+          ).map(([status, count]) => (
             <span
               key={status}
               className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs"
