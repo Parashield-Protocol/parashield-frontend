@@ -146,7 +146,7 @@ export function DepositModal({ pool, onClose }: Props) {
       <Modal open title={`Deposit — ${poolLabel} Pool`} onClose={onClose}>
         <div className="flex flex-col items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/5 p-6 text-center text-sm">
           <p className={ERROR_TEXT}>{sharesFetchError}</p>
-          <button
+          <button type="button"
             onClick={() => loadShares({ cancelled: false })}
             className="rounded-lg border border-white/10 px-4 py-1.5 text-xs font-semibold text-gray-300 hover:border-teal-500/30 hover:text-teal-400 transition-colors"
           >
@@ -210,7 +210,7 @@ export function DepositModal({ pool, onClose }: Props) {
         {error && <p id="deposit-amount-error" className={ERROR_TEXT} aria-live="polite">{error}</p>}
       </div>
 
-      <button
+      <button type="button"
         onClick={guard(handleDeposit)}
         disabled={busy || pending || loadingShares || paused || !online}
         aria-busy={busy}

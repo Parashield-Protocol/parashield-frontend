@@ -70,7 +70,7 @@ export function NavBar() {
         </div>
 
         <div className="flex items-center gap-4">
-          <button
+          <button type="button"
             onClick={toggle}
             className="text-gray-400 hover:text-white transition-colors"
             aria-pressed={theme === 'dark'}
@@ -86,7 +86,7 @@ export function NavBar() {
             </div>
           </button>
           <WalletButton />
-          <button
+          <button type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="md:hidden text-gray-500 dark:text-gray-400 hover:text-gray-950 dark:hover:text-white"
             aria-expanded={mobileMenuOpen}

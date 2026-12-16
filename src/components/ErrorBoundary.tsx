@@ -28,8 +28,9 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidUpdate(prevProps: Props) {
-    // Reset on children change OR pathname change (#748)
-    if ((prevProps.children !== this.props.children || prevProps.pathname !== this.props.pathname) && this.state.hasError) {
+    // Reset only on pathname change (#748). Children identity changes on
+    // nearly every parent render and would clear the error mid-failure.
+    if (prevProps.pathname !== this.props.pathname && this.state.hasError) {
       this.setState({ hasError: false, error: null });
     }
   }
