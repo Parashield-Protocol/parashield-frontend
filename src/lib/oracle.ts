@@ -131,7 +131,8 @@ function clampCoord(value: number): string {
 }
 
 export function buildFlightKey(flightNumber: string, date: string): string {
-  return `flight:${flightNumber}:${date}`;
+  // ':' is the oracle-key delimiter; strip it so keys stay parseable.
+  return `flight:${flightNumber.replace(/:/g, '')}:${date}`;
 }
 
 /** Format raw comma-separated coordinates (e.g. "-0.0917,34.7679") with N/S/E/W indicators. */

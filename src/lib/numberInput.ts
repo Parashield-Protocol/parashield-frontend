@@ -61,11 +61,17 @@ function restoreTouchGesture(e: TouchEvent<HTMLInputElement>) {
   const raw = el.dataset.touchGuard;
   delete el.dataset.touchGuard;
   if (!raw) return;
-  const snap = JSON.parse(raw) as TouchGuardSnapshot;
+  let snap: TouchGuardSnapshot;
+  try {
+    snap = JSON.parse(raw) as TouchGuardSnapshot;
+  } catch {
+    return;
+  }
   const t = e.changedTouches[0];
-  const moved = t
-    ? Math.abs(t.clientX - snap.x) > 10 || Math.abs(t.clientY - snap.y) > 10
-    : true;
+  const dx = t ? Math.abs(t.clientX - snap.x) : Infinity;
+  const dy = t ? Math.abs(t.clientY - snap.y) : Infinity;
+  // Page scrolls are mostly vertical; only treat horizontal-dominant movement as a swipe.
+  const moved = t ? dx > 10 && dx >= dy : true;
   // A swipe across the field mutates the value without typing; a stationary
   // tap (e.g. the stepper arrows) is intentional and must be kept.
   if (moved && el.value !== snap.value) {

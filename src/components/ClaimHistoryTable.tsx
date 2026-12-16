@@ -53,6 +53,14 @@ function ClaimHistoryTableComponent({ claims, className }: ClaimHistoryTableProp
     return claims
       .map((claim, index) => ({ claim, index }))
       .sort((left, right) => {
+        // Null payoutAmounts always sort last, independent of direction.
+        if (sort.column === 'payoutAmount') {
+          const leftNull = !left.claim.payoutAmount;
+          const rightNull = !right.claim.payoutAmount;
+          if (leftNull !== rightNull) {
+            return leftNull ? 1 : -1;
+          }
+        }
         const primary = compareValues(left.claim, right.claim);
         if (primary !== 0) {
           return primary * direction;
