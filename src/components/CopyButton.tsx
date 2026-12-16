@@ -31,7 +31,10 @@ export function CopyButton({ text, label, className, successMessage }: CopyButto
         textArea.style.position = 'absolute';
         textArea.style.left = '-999999px';
         document.body.prepend(textArea);
-        textArea.select();
+        // iOS Safari needs readonly + focus + setSelectionRange for a reliable select()
+        textArea.setAttribute('readonly', '');
+        textArea.focus();
+        textArea.setSelectionRange(0, text.length);
         try {
           if (!document.execCommand('copy')) {
             throw new Error('execCommand copy failed');
