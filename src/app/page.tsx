@@ -339,7 +339,8 @@ export default function HomePage() {
           </div>
           <div>
             <p className="text-3xl font-black text-teal-400">{stroopsToDisplay(BASE_FEE, 5)} XLM</p>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Per transaction (network base fee)</p>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Network base inclusion fee (XLM)</p>
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Soroban resource fees extra</p>
           </div>
         </LoadingRegion>
         {statsLastUpdated && !statsLoading && (
