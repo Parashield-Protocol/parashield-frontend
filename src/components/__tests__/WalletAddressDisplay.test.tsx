@@ -73,10 +73,11 @@ describe('WalletAddressDisplay', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('includes a copy button with the full address', () => {
+  it('includes a single copy button with the full address', () => {
     render(<WalletAddressDisplay />);
-    const copyBtn = screen.getByTestId('copy-button');
-    expect(copyBtn).toHaveAttribute('data-text', MOCK_ADDRESS);
+    const copyButtons = screen.getAllByTestId('copy-button');
+    expect(copyButtons).toHaveLength(1);
+    expect(copyButtons[0]).toHaveAttribute('data-text', MOCK_ADDRESS);
   });
 
   it('applies custom className', () => {

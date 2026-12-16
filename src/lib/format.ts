@@ -34,7 +34,7 @@ export function stroopsToDisplay(
   const whole = abs / STROOPS_PER_UNIT;
   const frac = abs % STROOPS_PER_UNIT;
   const fracStr = frac.toString().padStart(7, '0').slice(0, decimals);
-  return `${negative ? '-' : ''}${whole.toLocaleString()}.${fracStr}`;
+  return `${negative ? '-' : ''}${whole.toString()}.${fracStr}`;
 }
 
 export function displayToStroops(display: string): bigint {

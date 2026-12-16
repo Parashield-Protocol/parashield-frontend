@@ -41,7 +41,7 @@ describe('CopyButton', () => {
     expect(writeText).toHaveBeenCalledWith('hello world');
   });
 
-  it('shows a success toast containing the full copied value (#739)', async () => {
+  it('shows a single default success toast when no successMessage (#1069)', async () => {
     const fullAddress = 'GDXFJ6LPYXIR7TQXJZ7PY4M5G6R2V3T4U5W6X7Y8Z9A0B1C2D3E4F5G6H7';
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
@@ -52,10 +52,8 @@ describe('CopyButton', () => {
       fireEvent.click(screen.getByRole('button'));
     });
     expect(writeText).toHaveBeenCalledWith(fullAddress);
-    expect(mockShowToast).toHaveBeenCalledWith(
-      expect.stringContaining(fullAddress),
-      'success',
-    );
+    expect(mockShowToast).toHaveBeenCalledTimes(1);
+    expect(mockShowToast).toHaveBeenCalledWith('Copied to clipboard', 'success');
   });
 
   it('prefers a custom successMessage over the default toast (#739)', async () => {
