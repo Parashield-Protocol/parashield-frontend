@@ -8,7 +8,7 @@ Next.js 15 marketplace for Parashield. Browse insurance products, buy policies w
 
 | Route | Component | Notes |
 |---|---|---|
-| `/` | `app/page.tsx` | Product grid + hero. Server component — fetches products at request time. Falls back to seed data if API is offline. |
+| `/` | `app/page.tsx` | Product grid + hero. Client component (`"use client"`) — loads products via `useProducts` and shows skeletons while fetching. No server seed-data fallback. |
 | `/policies` | `app/policies/page.tsx` | User policy portfolio. Client component — requires wallet connection. |
 | `/pools` | `app/pools/page.tsx` | Risk pool LP view with live pool stats, deposit flow, and wallet-gated actions. |
 

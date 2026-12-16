@@ -167,7 +167,7 @@ export const CLAIM_POLL_MAX_ATTEMPTS   = 20;
  */
 export const MAX_INPUT_LENGTHS = {
   /** Search queries. */
-  search: 80,
+  search: 100,
   /** Short free-text labels (wallet label, policy label). */
   label: 64,
   /** Flight numbers / PNR-style references. */
